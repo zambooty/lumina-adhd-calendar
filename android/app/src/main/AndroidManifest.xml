@@ -40,6 +40,17 @@
                 <data android:scheme="@string/custom_url_scheme" android:host="localhost" />
             </intent-filter>
 
+            <!-- Home-screen widget deep links → Cap appUrlOpen -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="@string/custom_url_scheme"
+                    android:host="widget"
+                    android:pathPrefix="/" />
+            </intent-filter>
+
             <!-- Share target: notes / SMS / email text -->
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />

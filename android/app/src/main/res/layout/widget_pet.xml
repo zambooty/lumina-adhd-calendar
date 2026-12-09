@@ -31,13 +31,25 @@
         android:ellipsize="end" />
 
     <TextView
+        android:id="@+id/widget_pet_meta"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:text="Companion · spark 0"
+        android:textColor="#3DFFD4"
+        android:textSize="13sp"
+        android:textStyle="bold"
+        android:maxLines="1"
+        android:ellipsize="end" />
+
+    <TextView
         android:id="@+id/widget_pet_sub"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
-        android:text="Companion"
+        android:text="XP · look"
         android:textColor="#C8D0DC"
-        android:textSize="13sp"
+        android:textSize="12sp"
         android:maxLines="3"
         android:ellipsize="end" />
 </LinearLayout>

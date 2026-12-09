@@ -7,10 +7,12 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
+import android.net.Uri;
 import android.widget.RemoteViews;
 
 /**
- * Home-screen companion widget — stage / spark snapshot from WidgetSync.
+ * Home-screen companion widget — glanceable stage / spark / XP from WidgetSync.
+ * Tap opens {@link WidgetSyncPlugin#DEEP_LINK_PET}.
  */
 public class PetWidgetProvider extends AppWidgetProvider {
 
@@ -34,6 +36,11 @@ public class PetWidgetProvider extends AppWidgetProvider {
                 Context.MODE_PRIVATE
             );
         String title = prefs.getString(WidgetSyncPlugin.KEY_PET_TITLE, "Blink");
+        String meta =
+            prefs.getString(
+                WidgetSyncPlugin.KEY_PET_META,
+                "Companion · spark 0"
+            );
         String sub =
             prefs.getString(
                 WidgetSyncPlugin.KEY_PET_SUB,
@@ -48,7 +55,9 @@ public class PetWidgetProvider extends AppWidgetProvider {
             /* keep default */
         }
 
-        Intent launch = new Intent(context, MainActivity.class);
+        Intent launch = new Intent(Intent.ACTION_VIEW);
+        launch.setData(Uri.parse(WidgetSyncPlugin.DEEP_LINK_PET));
+        launch.setPackage(context.getPackageName());
         launch.setFlags(
             Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP
         );
@@ -64,8 +73,10 @@ public class PetWidgetProvider extends AppWidgetProvider {
             RemoteViews views =
                 new RemoteViews(context.getPackageName(), R.layout.widget_pet);
             views.setTextViewText(R.id.widget_pet_title, title);
+            views.setTextViewText(R.id.widget_pet_meta, meta);
             views.setTextViewText(R.id.widget_pet_sub, sub);
             views.setTextColor(R.id.widget_pet_title, accent);
+            views.setTextColor(R.id.widget_pet_meta, accent);
             views.setOnClickPendingIntent(R.id.widget_pet_root, pi);
             mgr.updateAppWidget(id, views);
         }
