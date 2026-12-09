@@ -23,10 +23,16 @@ public class WidgetSyncPlugin extends Plugin {
 
     public static final String PREFS = "lumina_widgets";
     public static final String KEY_PET_TITLE = "pet_title";
+    public static final String KEY_PET_META = "pet_meta";
     public static final String KEY_PET_SUB = "pet_subtitle";
     public static final String KEY_PET_ACCENT = "pet_accent";
     public static final String KEY_AGENDA_TITLE = "agenda_title";
     public static final String KEY_AGENDA_LINES = "agenda_lines";
+
+    /** Widget tap deep links (handled by Cap App + web widgetDeepLink). */
+    public static final String DEEP_LINK_PET = "com.makesoft.lumina://widget/pet";
+    public static final String DEEP_LINK_AGENDA =
+        "com.makesoft.lumina://widget/agenda";
 
     @PluginMethod
     public void updateWidgets(PluginCall call) {
@@ -35,11 +41,13 @@ public class WidgetSyncPlugin extends Plugin {
             ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit();
 
         String petTitle = call.getString("petTitle", "Blink");
-        String petSub = call.getString("petSubtitle", "Companion");
+        String petMeta = call.getString("petMeta", "Companion · spark 0");
+        String petSub = call.getString("petSubtitle", "Open LUMINA");
         String petAccent = call.getString("petAccent", "#3dffd4");
-        String agendaTitle = call.getString("agendaTitle", "Upcoming · today");
+        String agendaTitle = call.getString("agendaTitle", "Today");
 
         ed.putString(KEY_PET_TITLE, petTitle);
+        ed.putString(KEY_PET_META, petMeta);
         ed.putString(KEY_PET_SUB, petSub);
         ed.putString(KEY_PET_ACCENT, petAccent);
         ed.putString(KEY_AGENDA_TITLE, agendaTitle);

@@ -56,8 +56,8 @@ Play Store later would use Play in-app updates instead of this sideload flow.
 
 ## Current debug build (shipped)
 
-- Release: [`android-debug-2026-11-26-1.1.5`](https://github.com/zambooty/lumina-adhd-calendar/releases/tag/android-debug-2026-11-26-1.1.5)
-- `versionCode` **7** / `1.1.5-debug`
+- Release: [`android-debug-2026-12-09-1.1.6`](https://github.com/zambooty/lumina-adhd-calendar/releases/tag/android-debug-2026-12-09-1.1.6)
+- `versionCode` **8** / `1.1.6-debug`
 - Manifest: `public/android-latest.json` (keep in sync on every publish)
 - If Android reports **package conflicts**, uninstall once, then install the latest APK.
 

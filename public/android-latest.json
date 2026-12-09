@@ -1,12 +1,12 @@
 {
-  "versionCode": 7,
-  "versionName": "1.1.5-debug",
-  "tag": "android-debug-2026-11-26-1.1.5",
+  "versionCode": 8,
+  "versionName": "1.1.6-debug",
+  "tag": "android-debug-2026-12-09-1.1.6",
   "apkAsset": "lumina-debug.apk",
-  "githubDownloadUrl": "https://github.com/zambooty/lumina-adhd-calendar/releases/download/android-debug-2026-11-26-1.1.5/lumina-debug.apk",
-  "releaseUrl": "https://github.com/zambooty/lumina-adhd-calendar/releases/tag/android-debug-2026-11-26-1.1.5",
-  "sha256": "379859ac73f1a7db0028866cdd38fe8a26c1c8fce153a3f2ea00458f34ba7895",
-  "publishedAt": "2026-11-26T20:12:00Z",
+  "githubDownloadUrl": "https://github.com/zambooty/lumina-adhd-calendar/releases/download/android-debug-2026-12-09-1.1.6/lumina-debug.apk",
+  "releaseUrl": "https://github.com/zambooty/lumina-adhd-calendar/releases/tag/android-debug-2026-12-09-1.1.6",
+  "sha256": "ae3ff4d6506274e0d47bce983b139e56ec1bc7b4e198217a29bf59e2cb6e7376",
+  "publishedAt": "2026-12-09T11:42:00Z",
   "channel": "debug",
-  "notes": "Android debug 1.1.5 (versionCode 7) — Three.js companion pet + security harden (Twilio/OAuth)."
+  "notes": "Android debug 1.1.6 (versionCode 8) — stronger home widgets (glanceable pet + today’s agenda) with deep links."
 }

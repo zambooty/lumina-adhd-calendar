@@ -43,6 +43,7 @@ import {
   type InstalledVersion,
   type LatestUpdateInfo,
 } from './lib/appUpdate'
+import { setWidgetDeepLinkHandler } from './lib/widgetDeepLink'
 
 export default function App() {
   const {
@@ -142,6 +143,22 @@ export default function App() {
     setPetScreenOpen(true)
   }, [])
   const closePetScreen = useCallback(() => setPetScreenOpen(false), [])
+
+  // Android widget taps: pet → companion screen; agenda → menu agenda section.
+  useEffect(() => {
+    setWidgetDeepLinkHandler((target) => {
+      if (target === 'pet') {
+        setMenuOpen(false)
+        setMenuFocusSection(null)
+        setPetScreenOpen(true)
+        return
+      }
+      setPetScreenOpen(false)
+      setMenuFocusSection('agenda')
+      setMenuOpen(true)
+    })
+    return () => setWidgetDeepLinkHandler(null)
+  }, [])
 
   const runUpdateCheck = useCallback(async (opts?: { forceSheet?: boolean }) => {
     if (!isAndroidNative()) return

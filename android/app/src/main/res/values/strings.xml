@@ -5,7 +5,7 @@
     <string name="package_name">com.makesoft.lumina</string>
     <string name="custom_url_scheme">com.makesoft.lumina</string>
     <string name="widget_pet_kicker">Companion</string>
-    <string name="widget_pet_description">Blink companion — stage and spark</string>
-    <string name="widget_agenda_kicker">LUMINA</string>
-    <string name="widget_agenda_description">Upcoming events and daily todos</string>
+    <string name="widget_pet_description">Blink — stage, sparks, XP (tap opens companion)</string>
+    <string name="widget_agenda_kicker">Today</string>
+    <string name="widget_agenda_description">Today’s events and open todos (tap opens agenda)</string>
 </resources>

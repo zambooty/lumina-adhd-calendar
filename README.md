@@ -24,14 +24,14 @@ Without Google secrets, Calendar + Gmail run in **demo mode** (sample appointmen
 
 ### Download debug APK
 
-**[Download `lumina-debug.apk`](https://github.com/zambooty/lumina-adhd-calendar/releases/download/android-debug-2026-11-26-1.1.5/lumina-debug.apk)** — sideloadable debug build with in-app GitHub updates (release [`android-debug-2026-11-26-1.1.5`](https://github.com/zambooty/lumina-adhd-calendar/releases/tag/android-debug-2026-11-26-1.1.5)).
+**[Download `lumina-debug.apk`](https://github.com/zambooty/lumina-adhd-calendar/releases/download/android-debug-2026-12-09-1.1.6/lumina-debug.apk)** — sideloadable debug build with in-app GitHub updates (release [`android-debug-2026-12-09-1.1.6`](https://github.com/zambooty/lumina-adhd-calendar/releases/tag/android-debug-2026-12-09-1.1.6)).
 
 | | |
 |---|---|
-| Size | ~4.3 MB |
-| SHA-256 | `379859ac73f1a7db0028866cdd38fe8a26c1c8fce153a3f2ea00458f34ba7895` |
-| Built from | `main` (Three.js companion pet + security harden; stable Cap debug signing) |
-| versionCode | `7` (`1.1.5-debug`) |
+| Size | ~4.5 MB |
+| SHA-256 | `ae3ff4d6506274e0d47bce983b139e56ec1bc7b4e198217a29bf59e2cb6e7376` |
+| Built from | `main` (stronger pet/agenda widgets + deep links; stable Cap debug signing) |
+| versionCode | `8` (`1.1.6-debug`) |
 | App ID | `com.makesoft.lumina` |
 
 If install says **package conflicts**, uninstall LUMINA once, then install this APK (one-time signing change). Later Cap updates should install in place.
