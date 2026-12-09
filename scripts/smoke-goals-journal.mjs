@@ -40,7 +40,12 @@ try {
   await page.screenshot({ path: `${OUT}/01-menu.png`, fullPage: true })
 
   async function openSection(label) {
-    await page.locator('.app-menu-list-item').filter({ hasText: label }).first().click()
+    await page
+      .locator('.app-menu-list-item')
+      .filter({
+        has: page.locator('.app-menu-list-title', { hasText: new RegExp(`^${label}$`) }),
+      })
+      .click()
     await page.waitForTimeout(250)
   }
 
@@ -79,17 +84,17 @@ try {
   // Seed a completed todo via daily list so reports have completion data
   await page.getByRole('button', { name: /back to menu/i }).click()
   await page.waitForTimeout(200)
-  await openSection('Daily todos')
+  await openSection('Todos')
   await page.getByLabel('New todo title').fill('Smoke habit check')
   await page.getByRole('button', { name: /^add$/i }).click()
   await page.waitForTimeout(200)
   await page.locator('.daily-todo-check').first().click({ force: true })
   await page.waitForTimeout(200)
 
-  // Habits & reports
+  // Habits
   await page.getByRole('button', { name: /back to menu/i }).click()
   await page.waitForTimeout(200)
-  await openSection('Habits & reports')
+  await openSection('Habits')
   await page.waitForTimeout(200)
   const avgEnergy = await page.getByText(/avg energy/i).count()
   const moods = await page.locator('.habits-subhead').filter({ hasText: /^Moods$/i }).count()
@@ -104,7 +109,7 @@ try {
   // Agenda event completion surface (may be empty — just open)
   await page.getByRole('button', { name: /back to menu/i }).click()
   await page.waitForTimeout(200)
-  await openSection('Agenda & review')
+  await openSection('Agenda')
   await page.waitForTimeout(250)
   const agenda = await page.locator('.agenda-view').count()
   note(`agenda with completion wiring: ${agenda > 0}`)

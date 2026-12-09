@@ -79,7 +79,10 @@ try {
   // Complete a daily todo for task XP via menu
   await page.getByRole('button', { name: /open menu/i }).click()
   await page.waitForTimeout(250)
-  await page.locator('.app-menu-list-item').filter({ hasText: 'Daily todos' }).first().click()
+  await page
+    .locator('.app-menu-list-item')
+    .filter({ has: page.locator('.app-menu-list-title', { hasText: /^Todos$/ }) })
+    .click()
   await page.waitForTimeout(250)
   const menu = page.getByRole('dialog', { name: /^menu$/i })
   await menu.getByLabel('New todo title').fill('Pet XP task')

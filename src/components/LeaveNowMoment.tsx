@@ -1,4 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
+import { useEffect } from 'react'
 import type { CalendarEvent, ReminderStack } from '../types'
 import { formatOffset } from '../lib/reminders'
 import { safeFormatIso } from '../lib/safeDate'
@@ -26,6 +27,17 @@ export function LeaveNowMoment({
     event &&
     (stacks.find((s) => s.id === event.reminderStackId) ?? stacks[0])
   const offsets = event?.reminderOverride ?? stack?.offsets ?? []
+
+  useEffect(() => {
+    if (!open || !event) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      e.preventDefault()
+      onDismiss()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open, event, onDismiss])
 
   return (
     <AnimatePresence>

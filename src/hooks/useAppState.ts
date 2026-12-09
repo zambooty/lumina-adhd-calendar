@@ -29,6 +29,7 @@ import {
   dismissKeysFor,
   emptySkipStats,
   filterPulledCandidates,
+  forgetDismissed,
   formatSkipFeedback,
   rememberDismissed,
 } from '../lib/pullFilter'
@@ -62,6 +63,7 @@ export function useAppState() {
   const [state, setState] = useState<AppState>(() => loadState())
   const [pulling, setPulling] = useState(false)
   const [toast, setToast] = useState<string | null>(null)
+  const [toastUndo, setToastUndo] = useState<(() => void) | null>(null)
   const [pullStatus, setPullStatus] = useState<string | null>(null)
   const [focusEventId, setFocusEventId] = useState<string | null>(null)
 
@@ -95,7 +97,10 @@ export function useAppState() {
 
   useEffect(() => {
     if (!toast) return
-    const t = setTimeout(() => setToast(null), 4200)
+    const t = setTimeout(() => {
+      setToast(null)
+      setToastUndo(null)
+    }, 5200)
     return () => clearTimeout(t)
   }, [toast])
 
@@ -117,7 +122,17 @@ export function useAppState() {
     })
   }, [])
 
-  const flash = useCallback((msg: string) => setToast(msg), [])
+  const flash = useCallback((msg: string, undo?: () => void) => {
+    setToast(msg)
+    setToastUndo(() => undo ?? null)
+  }, [])
+
+  const runToastUndo = useCallback(() => {
+    const undo = toastUndo
+    setToast(null)
+    setToastUndo(null)
+    undo?.()
+  }, [toastUndo])
 
   const dismissHero = useCallback(() => {
     setState((s) => ({ ...s, hasSeenHero: true }))
@@ -168,22 +183,39 @@ export function useAppState() {
     [flash],
   )
 
-  const dismissCandidate = useCallback((candidateId: string) => {
-    setState((s) => {
-      const cand = s.candidates.find((c) => c.id === candidateId)
-      if (!cand) return s
-      return {
-        ...s,
-        // Drop from inbox; remember fingerprint so Pull never re-adds it.
-        candidates: s.candidates.filter((c) => c.id !== candidateId),
-        dismissedKeys: rememberDismissed(
-          s.dismissedKeys,
-          dismissKeysFor(cand),
-        ),
-      }
-    })
-    flash('Dismissed · won’t re-pull')
-  }, [flash])
+  const dismissCandidate = useCallback(
+    (candidateId: string) => {
+      const restored = state.candidates.find((c) => c.id === candidateId)
+      if (!restored) return
+      setState((s) => {
+        const cand = s.candidates.find((c) => c.id === candidateId)
+        if (!cand) return s
+        return {
+          ...s,
+          // Drop from inbox; remember fingerprint so Pull never re-adds it.
+          candidates: s.candidates.filter((c) => c.id !== candidateId),
+          dismissedKeys: rememberDismissed(
+            s.dismissedKeys,
+            dismissKeysFor(cand),
+          ),
+        }
+      })
+      flash('Denied · Undo?', () => {
+        setState((s) => ({
+          ...s,
+          candidates: s.candidates.some((c) => c.id === restored.id)
+            ? s.candidates
+            : [...s.candidates, { ...restored, status: 'pending' as const }],
+          dismissedKeys: forgetDismissed(
+            s.dismissedKeys,
+            dismissKeysFor(restored),
+          ),
+        }))
+        flash('Restored to Pull')
+      })
+    },
+    [flash, state.candidates],
+  )
 
   const pullSources = useCallback(async () => {
     setPulling(true)
@@ -771,7 +803,13 @@ export function useAppState() {
         pet: bumpPetGrowth(s.pet, 'mood'),
         petStore: addSpark(ensurePetStore(s.petStore), SPARK_REWARDS.mood),
       }))
-      flash(`Feeling logged · ${input.feelingLabel} · Blink noticed · +spark`)
+      flash(`Logged · ${input.feelingLabel} · Undo?`, () => {
+        setState((s) => ({
+          ...s,
+          moodCheckIns: (s.moodCheckIns ?? []).filter((m) => m.id !== entry.id),
+        }))
+        flash('Feeling undone')
+      })
     },
     [flash],
   )
@@ -1016,6 +1054,7 @@ export function useAppState() {
     state,
     pulling,
     toast,
+    toastUndo: toastUndo ? runToastUndo : null,
     pullStatus,
     pendingCandidates,
     upcomingEvents,

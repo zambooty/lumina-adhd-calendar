@@ -10,10 +10,8 @@ export type MenuSectionId =
   | 'goals'
   | 'journal'
   | 'habits'
-  | 'feelings'
   | 'google'
   | 'reminders'
-  | 'blink'
   | 'store'
 
 type Section = {

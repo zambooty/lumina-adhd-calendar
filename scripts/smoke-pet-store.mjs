@@ -85,8 +85,7 @@ try {
     await page.waitForTimeout(250)
     await page
       .locator('.app-menu-list-item')
-      .filter({ hasText: 'Pet store' })
-      .first()
+      .filter({ has: page.locator('.app-menu-list-title', { hasText: /^Store$/ }) })
       .click()
     await page.waitForTimeout(300)
   }
