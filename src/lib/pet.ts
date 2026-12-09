@@ -170,43 +170,93 @@ export const PET_QUIPS: Record<PetStage, string[]> = {
 
 /**
  * Longer speech lines for the pet screen — motivational / cute / sassy.
- * Auto-cycled while the screen is open.
+ * Auto-cycled while the screen is open. No TTS — on-screen bubbles only.
  */
 export const PET_SPEECH: Record<PetStage, string[]> = {
   egg: [
-    'Hey. I’m still an egg and somehow more organized than you.',
-    'One tiny pull and I’ll crack a smile. Maybe.',
+    // motivational
     'You don’t have to do everything — just the next soft thing.',
-    'Warm me up with a mood check-in. I’m cold and judgmental.',
     'ADHD brain? Same. Let’s make the calendar hold the chaos.',
+    'Small pulls still count. I’m rooting for the tiny wins.',
+    'Start ugly. Start late. Just start — I’ll hatch for you.',
+    // cute
+    'One tiny pull and I’ll crack a smile. Maybe.',
+    'Warm me up with a mood check-in. I’m cold and snuggly.',
+    'Boop the shell if you need a friend who doesn’t ask for a plan.',
+    'I contain multitudes. Mostly yolk and soft judgment.',
+    // sassy
+    'Hey. I’m still an egg and somehow more organized than you.',
+    'Your backlog called. It wants less staring, more Pull.',
+    'I’m egg-stra unimpressed by doomscrolling. Capture something.',
+    'Crack jokes, not promises. Then schedule the joke.',
   ],
   hatchling: [
-    'Chirp! That task you finished? Absolute chef’s kiss.',
-    'Journaling counts. Feelings count. You count. I’m counting XP.',
+    // motivational
     'You’re not behind — you’re hatching. Dramatically.',
-    'Left-swipe the junk. Right-swipe the life. I’m watching.',
+    'Journaling counts. Feelings count. You count. I’m counting XP.',
     'Soft reminder: water, stretch, and don’t ghost your dentist.',
+    'One todo done is a whole personality upgrade. Chirp.',
+    // cute
+    'Chirp! That task you finished? Absolute chef’s kiss.',
+    'Feed me a Pull and I’ll do a little wobble of gratitude.',
+    'Big eyes. Bigger belief in you. Slightly sticky feathers.',
+    'If overwhelm shows up, we shrink the day to one swipe.',
+    // sassy
+    'Left-swipe the junk. Right-swipe the life. I’m watching.',
+    'Excuse me — that dismiss was spicy. I’m taking notes.',
+    'Your inbox fears this chick. Good.',
+    'Hatchling tip: perfection is canceled. Done is cute.',
   ],
   cub: [
-    'Look at you completing things. I’m bouncing about it.',
-    'Mood logged = glow unlocked. Keep feeding me honesty.',
-    'Sassy but supportive: open the menu, pick one todo, win.',
-    'Pull, schedule, journal — that’s my whole personality now.',
+    // motivational
     'You’re doing the hard soft work. Cub approved.',
+    'Mood logged = glow unlocked. Keep feeding me honesty.',
+    'Pull, schedule, journal — that’s a full care loop. Keep going.',
+    'Progress isn’t linear. Cub still bounces for every checkmark.',
+    // cute
+    'Look at you completing things. I’m bouncing about it.',
+    'Boop me when the day feels heavy. I’ll bounce harder.',
+    'Soft hoodie energy: comfort first, calendar second, sass third.',
+    'We can be messy and still sparkly. Watch me.',
+    // sassy
+    'Sassy but supportive: open the menu, pick one todo, win.',
+    'Don’t test me before coffee. Also: schedule the dentist.',
+    'Auto-add or suffer (affectionately).',
+    'Cute AND correct — your new brand. You’re welcome.',
   ],
   glowfox: [
+    // motivational
     'Main-character calendar energy. Don’t dim it.',
     'I grow when you care for yourself. Gross. Beautiful. Continue.',
     'Your future self already high-fived this check-in.',
-    'Chaos is optional. Reminder stacks are fashion.',
     'Glowfox tip: done is cuter than perfect.',
+    // cute
+    'Spark moth says hi. Or I will, if you buy me one.',
+    'Tail wags for journals. Ears perk for moods. Drama for Pull.',
+    'You’re glowing a little. Don’t make it weird. Keep going.',
+    'Soft fox fact: rest is a valid agenda item.',
+    // sassy
+    'Chaos is optional. Reminder stacks are fashion.',
+    'Your inbox fears me. Your future self loves me. Balance.',
+    'Sass level: legendary-adjacent. Feed me another win.',
+    'I ate the chaos for lunch. You’re dessert — finish a todo.',
   ],
   legend: [
+    // motivational
     'Time Legend reporting: you made the day bend a little.',
-    'I’ve seen empires fall to unread email. Not us. Not today.',
-    'Peak sparkle. Peak sass. Peak “I journaled and lived”.',
-    'Widgets and skins can wait — this bond is already iconic.',
     'Bow once, then go finish one more tiny win. I’ll clap.',
+    'Peak sparkle is just consistency wearing a crown.',
+    'You’ve built a loop: Pull → care → grow. Protect it.',
+    // cute
+    'Peak sparkle. Peak soft. Peak “I journaled and lived”.',
+    'Widgets and skins can wait — this bond is already iconic.',
+    'Legend hug protocol: one boop, one breath, one tiny task.',
+    'I still get giddy when you check a mood. Don’t tell anyone.',
+    // sassy
+    'I’ve seen empires fall to unread email. Not us. Not today.',
+    'XP? More like X-tra pretty. Also: do the todo.',
+    'I invented leave-now. You’re welcome. Now leave on time.',
+    'Still cuter than your backlog. Prove me wrong — clear one.',
   ],
 }
 

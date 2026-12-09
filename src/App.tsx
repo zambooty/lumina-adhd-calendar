@@ -287,6 +287,13 @@ export default function App() {
     () => newlyAvailableItems(petStore, petXp(state.pet)),
     [petStore, state.pet],
   )
+  // Re-arm unlock toast when growth unlocks new catalog rows (Later only
+  // dismisses current ids; new stage aisles should soft-prompt again).
+  // Still deferred while Pull / leave / update sheets are open.
+  const newStoreItemKey = newStoreItems.map((i) => i.id).join('|')
+  useEffect(() => {
+    if (newStoreItemKey) setStorePromptOpen(true)
+  }, [newStoreItemKey])
   const storeBadgeCount = useMemo(
     () => countAffordableNew(petStore, petXp(state.pet)),
     [petStore, state.pet],
