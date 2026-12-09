@@ -73,6 +73,16 @@ export function rememberDismissed(
   return next.slice(next.length - MAX_DISMISSED_KEYS)
 }
 
+/** Drop dismiss fingerprints so an Undo can restore a denied pull. */
+export function forgetDismissed(
+  existing: string[] | undefined,
+  keys: string[],
+): string[] {
+  if (!existing?.length || !keys.length) return existing ?? []
+  const drop = new Set(keys)
+  return existing.filter((k) => !drop.has(k))
+}
+
 export function isDismissed(
   c: EventCandidate,
   dismissed: ReadonlySet<string>,

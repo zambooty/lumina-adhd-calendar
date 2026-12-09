@@ -1,4 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
+import { useEffect } from 'react'
 import type { DownloadInstallResult, LatestUpdateInfo, InstalledVersion } from '../lib/appUpdate'
 
 type Phase = 'idle' | 'checking' | 'ready' | 'downloading' | 'permission' | 'done' | 'error'
@@ -49,6 +50,17 @@ export function UpdateAvailableSheet({
               : latest && (latest.versionCode > (installed?.versionCode ?? 0))
                 ? 'Update available'
                 : 'You’re up to date'
+
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      e.preventDefault()
+      onClose()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open, onClose])
 
   return (
     <AnimatePresence>

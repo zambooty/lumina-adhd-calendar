@@ -1,7 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { OnboardingSignIn } from './components/OnboardingSignIn'
-import { CompanionPet } from './components/CompanionPet'
 import { MixHome } from './components/MixHome'
 import { SourceInbox } from './components/SourceInbox'
 import { AutoRemindersPanel } from './components/AutoRemindersPanel'
@@ -13,14 +12,12 @@ import { AppMenu } from './components/AppMenu'
 import { DailyTodoList } from './components/DailyTodoList'
 import { TaskGroupsPanel } from './components/TaskGroupsPanel'
 import { AgendaView } from './components/AgendaView'
-import { FeelingCheckIn } from './components/FeelingCheckIn'
 import { GoalsPanel } from './components/GoalsPanel'
 import { JournalPanel } from './components/JournalPanel'
 import { HabitsReportsPanel } from './components/HabitsReportsPanel'
 import { PetStorePanel } from './components/PetStorePanel'
 import { PetStorePrompt } from './components/PetStorePrompt'
 import { PullDecisionSheet } from './components/PullDecisionSheet'
-import { checkInsForDay, checkInDayKey } from './lib/feelings'
 import { goalsNeedingPrompt } from './lib/goals'
 import {
   countAffordableNew,
@@ -52,6 +49,7 @@ export default function App() {
     state,
     pulling,
     toast,
+    toastUndo,
     pullStatus,
     pendingCandidates,
     upcomingEvents,
@@ -98,7 +96,6 @@ export default function App() {
     | 'goals'
     | 'journal'
     | 'habits'
-    | 'feelings'
     | 'store'
     | null
   >(null)
@@ -278,10 +275,6 @@ export default function App() {
       .length
   }, [state.dailyTodos])
 
-  const todayMoodCount = useMemo(
-    () => checkInsForDay(state.moodCheckIns ?? [], checkInDayKey()).length,
-    [state.moodCheckIns],
-  )
   const goalNudgeCount = useMemo(
     () => goalsNeedingPrompt(state.goals ?? []).length,
     [state.goals],
@@ -299,12 +292,13 @@ export default function App() {
     [petStore, state.pet],
   )
 
+  // Core loop first; drop Feelings/Blink duplicates (home check-in + pet FAB).
   const menuSections = useMemo(
     () => [
       {
         id: 'inbox' as const,
-        title: 'Source inbox',
-        hint: 'Pulled items waiting to land',
+        title: 'Inbox',
+        hint: 'Waiting pulls',
         accent: 'coral' as const,
         badge:
           inboxCount > 0 ? (
@@ -329,8 +323,8 @@ export default function App() {
       },
       {
         id: 'todos' as const,
-        title: 'Daily todos',
-        hint: 'Today’s list',
+        title: 'Todos',
+        hint: 'Today',
         accent: 'cyan' as const,
         badge:
           todayTodoCount > 0 ? (
@@ -348,9 +342,30 @@ export default function App() {
         ),
       },
       {
+        id: 'google' as const,
+        title: 'Google',
+        hint: 'Calendar + Gmail',
+        accent: 'sky' as const,
+        children: <GoogleConnect />,
+      },
+      {
+        id: 'reminders' as const,
+        title: 'Reminders',
+        hint: 'Soft defaults',
+        accent: 'lime' as const,
+        children: (
+          <AutoRemindersPanel
+            stacks={state.stacks}
+            defaultStackId={state.defaultStackId}
+            onSetDefault={setDefaultStack}
+            onUpdateStack={updateStack}
+          />
+        ),
+      },
+      {
         id: 'groups' as const,
-        title: 'Task groups',
-        hint: 'Health · hygiene · fitness…',
+        title: 'Groups',
+        hint: 'Presets → day / cal',
         accent: 'sky' as const,
         children: (
           <TaskGroupsPanel
@@ -362,8 +377,8 @@ export default function App() {
       },
       {
         id: 'agenda' as const,
-        title: 'Agenda & review',
-        hint: 'Day + monthly check-in',
+        title: 'Agenda',
+        hint: 'Day + month',
         accent: 'lime' as const,
         children: (
           <AgendaView
@@ -381,7 +396,7 @@ export default function App() {
       {
         id: 'goals' as const,
         title: 'Goals',
-        hint: 'Week · month · year',
+        hint: 'W · M · Y',
         accent: 'amber' as const,
         badge:
           goalNudgeCount > 0 ? (
@@ -401,7 +416,7 @@ export default function App() {
       {
         id: 'journal' as const,
         title: 'Journal',
-        hint: 'Prompts + keywords',
+        hint: 'Keywords',
         accent: 'coral' as const,
         children: (
           <JournalPanel
@@ -414,8 +429,8 @@ export default function App() {
       },
       {
         id: 'habits' as const,
-        title: 'Habits & reports',
-        hint: 'Moods · energy · done',
+        title: 'Habits',
+        hint: 'Moods · done',
         accent: 'cyan' as const,
         children: (
           <HabitsReportsPanel
@@ -429,61 +444,9 @@ export default function App() {
         ),
       },
       {
-        id: 'feelings' as const,
-        title: 'Feelings & energy',
-        hint: 'Check-in · calendar tint',
-        accent: 'amber' as const,
-        badge:
-          todayMoodCount > 0 ? (
-            <span className="section-badge">{todayMoodCount} today</span>
-          ) : undefined,
-        children: (
-          <FeelingCheckIn
-            checkIns={state.moodCheckIns ?? []}
-            onAdd={addMoodCheckIn}
-          />
-        ),
-      },
-      {
-        id: 'google' as const,
-        title: 'Google connect',
-        hint: 'Calendar + Gmail',
-        accent: 'sky' as const,
-        children: <GoogleConnect />,
-      },
-      {
-        id: 'reminders' as const,
-        title: 'Auto reminders',
-        hint: 'Friendly defaults',
-        accent: 'lime' as const,
-        children: (
-          <AutoRemindersPanel
-            stacks={state.stacks}
-            defaultStackId={state.defaultStackId}
-            onSetDefault={setDefaultStack}
-            onUpdateStack={updateStack}
-          />
-        ),
-      },
-      {
-        id: 'blink' as const,
-        title: 'Blink',
-        hint: 'Pet · grows with you',
-        accent: 'amber' as const,
-        children: (
-          <CompanionPet
-            pet={state.pet}
-            store={petStore}
-            onReact={petReact}
-            onSpeak={petSpeak}
-            onOpenScreen={openPetScreen}
-          />
-        ),
-      },
-      {
         id: 'store' as const,
-        title: 'Pet store',
-        hint: 'Sparks · looks · skins',
+        title: 'Store',
+        hint: 'Sparks · looks',
         accent: 'coral' as const,
         badge:
           storeBadgeCount > 0 ? (
@@ -506,7 +469,6 @@ export default function App() {
     [
       inboxCount,
       todayTodoCount,
-      todayMoodCount,
       goalNudgeCount,
       storeBadgeCount,
       petStore,
@@ -530,11 +492,8 @@ export default function App() {
       notifyCaptureImported,
       setDefaultStack,
       updateStack,
-      petReact,
       buyPetStoreItem,
       equipPetStoreItem,
-      petSpeak,
-      openPetScreen,
       openPullSheet,
       ensureDayTodos,
       addDailyTodo,
@@ -543,7 +502,6 @@ export default function App() {
       setTodoRepeat,
       pullGroupItemToDaily,
       pullGroupItemToCalendar,
-      addMoodCheckIn,
       toggleEventComplete,
       addGoal,
       archiveGoal,
@@ -766,13 +724,22 @@ export default function App() {
       <AnimatePresence>
         {toast && toast !== 'Opened from reminder' && (
           <motion.div
-            className="toast"
+            className={`toast${toastUndo ? ' toast--undo' : ''}`}
             role="status"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 12 }}
           >
-            {toast}
+            <span className="toast-copy">{toast}</span>
+            {toastUndo && (
+              <button
+                type="button"
+                className="toast-undo"
+                onClick={() => toastUndo()}
+              >
+                Undo
+              </button>
+            )}
           </motion.div>
         )}
       </AnimatePresence>

@@ -117,6 +117,13 @@ ok(
   !!habitHint && !/keywords/i.test(habitHint) && habitHint.length < 40,
   habitHint || '',
 )
+const menuTitles = await page.locator('.app-menu-list-title').allTextContents()
+ok(
+  'no Feelings/Blink menu dupes',
+  !menuTitles.some((t) => /feelings|blink/i.test(t)),
+  menuTitles.join(', '),
+)
+ok('menu ≤10 items', menuTitles.length > 0 && menuTitles.length <= 10, `${menuTitles.length}`)
 await page.keyboard.press('Escape')
 await page.waitForTimeout(300)
 

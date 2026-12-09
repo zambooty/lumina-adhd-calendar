@@ -80,16 +80,14 @@ try {
   })
   note(`same-day left-to-right gradient: ${gradientCell === true}`)
 
-  // Menu → Feelings & energy
-  await page.getByRole('button', { name: /open menu/i }).click()
-  await page.waitForTimeout(300)
-  await page.getByRole('button', { name: /feelings & energy/i }).click()
-  await page.waitForTimeout(300)
-  const todayList = await page.getByLabel("Today’s check-ins").count()
-  note(`menu feelings today list: ${todayList > 0}`)
-  await page.screenshot({ path: `${OUT}/04-menu-feelings.png`, fullPage: true })
+  // Home check-in is the single feelings surface (menu Feelings removed).
+  const homeFeel = page.getByLabel('Feeling check-in')
+  note(`home feelings surface: ${(await homeFeel.count()) > 0}`)
+  await page.screenshot({ path: `${OUT}/04-home-feelings.png`, fullPage: true })
 
-  // Energy step visible on new flow
+  // Energy step on another home check-in
+  await page.getByRole('button', { name: /^again$/i }).click()
+  await page.waitForTimeout(200)
   await page.getByRole('button', { name: /stressed/i }).first().click()
   await page.waitForTimeout(250)
   await page.getByRole('button', { name: /^anxious$/i }).click()
@@ -103,6 +101,14 @@ try {
   await page.screenshot({ path: `${OUT}/05-energy-step.png`, fullPage: true })
   await page.getByRole('button', { name: /steady/i }).click()
   await page.waitForTimeout(400)
+
+  // Undo toast after mood
+  const undo = page.locator('.toast-undo')
+  note(`mood undo toast: ${(await undo.count()) > 0}`)
+  if (await undo.count()) {
+    await undo.click()
+    await page.waitForTimeout(300)
+  }
 
   const failed = log.some((l) => l.includes(': false'))
   if (failed) {

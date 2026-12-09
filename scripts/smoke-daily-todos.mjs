@@ -19,19 +19,22 @@ try {
   await page.evaluate(() => localStorage.clear())
   await page.reload({ waitUntil: 'networkidle' })
 
-  // Hero → enter
-  const enter = page.getByRole('button', { name: /open my calendar/i })
-  if (await enter.count()) {
-    await enter.click()
-    await page.waitForTimeout(400)
-  } else {
-    const cta = page.locator('.hero button, .btn-primary').first()
-    if (await cta.count()) await cta.click()
+  // Onboarding → home
+  if (await page.locator('.onboarding-screen').count()) {
+    const continueBtn = page.getByRole('button', { name: /^continue$/i })
+    if (await continueBtn.count()) await continueBtn.click()
+    const skip = page.getByRole('button', { name: /skip for now|open calendar/i })
+    await skip.first().waitFor({ state: 'visible', timeout: 6000 })
+    await skip.first().click()
   }
+  await page.getByRole('button', { name: /open menu/i }).waitFor({
+    state: 'visible',
+    timeout: 8000,
+  })
 
   await page.screenshot({ path: `${OUT}/01-home.png`, fullPage: true })
   const hasCalendar =
-    (await page.locator('.calendar-view, .cal-view, [class*="cal-"]').count()) > 0 ||
+    (await page.locator('.calendar-primary, .calendar-view, .cal-view, [class*="cal-"]').count()) > 0 ||
     (await page.getByText(/week|month|year/i).count()) > 0
   note(`home loaded · calendar surface: ${hasCalendar}`)
 
@@ -40,8 +43,12 @@ try {
   await page.waitForTimeout(300)
   await page.screenshot({ path: `${OUT}/02-menu.png`, fullPage: true })
 
-  // Daily todos
-  await page.getByRole('button', { name: /daily todos/i }).click()
+  // Todos (short menu label — accessible name includes hint)
+  const menuItem = (title) =>
+    page
+      .locator('.app-menu-list-item')
+      .filter({ has: page.locator('.app-menu-list-title', { hasText: title }) })
+  await menuItem(/^Todos$/).click()
   await page.waitForTimeout(250)
   await page.getByLabel('New todo title').fill('Smoke meds')
   await page.locator('.daily-todo-repeat-select').selectOption('daily')
@@ -54,7 +61,7 @@ try {
   // Back → task groups
   await page.getByRole('button', { name: /back to menu/i }).click()
   await page.waitForTimeout(200)
-  await page.getByRole('button', { name: /task groups/i }).click()
+  await menuItem(/^Groups$/).click()
   await page.waitForTimeout(250)
   await page.getByRole('button', { name: 'Health 3 presets', exact: true }).click()
   await page.waitForTimeout(200)
@@ -71,7 +78,7 @@ try {
       await page.waitForTimeout(200)
     }
   }
-  await page.getByRole('button', { name: /agenda & review/i }).click()
+  await menuItem(/^Agenda$/).click()
   await page.waitForTimeout(300)
   const month = await page.getByLabel('Monthly task review').count()
   note(`monthly review present: ${month > 0}`)

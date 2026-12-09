@@ -199,11 +199,23 @@ export function CalendarView({
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
       e.preventDefault()
-      setSheet(null)
+      // Step back: add/event → day → closed (easier escape than hard-close).
+      setSheet((prev) => {
+        if (!prev) return null
+        if (prev.kind === 'add') {
+          return { kind: 'day', day: startOfDay(prev.day) }
+        }
+        if (prev.kind === 'event') {
+          const event = events.find((ev) => ev.id === prev.eventId)
+          const d = event ? safeParseIso(event.start) : null
+          return d ? { kind: 'day', day: startOfDay(d) } : null
+        }
+        return null
+      })
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [sheet])
+  }, [sheet, events])
 
   function openDay(day: Date) {
     setSheet({ kind: 'day', day: startOfDay(day) })
