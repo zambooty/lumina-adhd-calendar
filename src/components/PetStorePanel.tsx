@@ -3,6 +3,7 @@ import { useMemo, useState, type CSSProperties } from 'react'
 import type { PetState, PetStoreItemKind, PetStoreState } from '../types'
 import { petStage, petXp } from '../lib/pet'
 import {
+  SPARK_EARN_LOOPS,
   STORE_KIND_LABEL,
   STORE_KIND_ORDER,
   catalogItem,
@@ -56,6 +57,23 @@ export function PetStorePanel({ pet, store, onBuy, onEquip }: Props) {
             {preview.companion !== '○' ? ` + ${preview.companion}` : ''}
           </span>
         </span>
+      </div>
+
+      <div className="pet-store-earn" aria-label="How to earn spark">
+        <p className="pet-store-earn-title">Earn spark</p>
+        <ul className="pet-store-earn-list">
+          {SPARK_EARN_LOOPS.map((loop) => (
+            <li key={loop.id}>
+              <strong>
+                {loop.label}
+                <span className="pet-store-earn-spark">+{loop.spark}</span>
+              </strong>
+              <span>
+                {loop.blurb} · {loop.growth}
+              </span>
+            </li>
+          ))}
+        </ul>
       </div>
 
       <div className="pet-store-tabs" role="tablist" aria-label="Store categories">
@@ -130,8 +148,8 @@ export function PetStorePanel({ pet, store, onBuy, onEquip }: Props) {
       )}
 
       <p className="pet-store-hint">
-        Spark from pulls, schedules, todos, journal, and mood check-ins. New
-        aisles open as Blink levels up.
+        Sparks + XP from the loops above. New looks unlock as {pet.name} levels —
+        prompts wait until Pull is free.
       </p>
     </div>
   )

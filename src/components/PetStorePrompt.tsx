@@ -9,7 +9,10 @@ type Props = {
   onDismiss: () => void
 }
 
-/** Soft prompt when new store items unlock — never blocks Pull / day sheet. */
+/**
+ * Soft unlock toast — never a modal. App defers render while Pull / leave /
+ * update sheets are open so capture stays unblocked (ADHD polish pattern).
+ */
 export function PetStorePrompt({
   items,
   spark,
@@ -37,13 +40,14 @@ export function PetStorePrompt({
       <motion.div
         className="pet-store-prompt"
         role="status"
+        aria-live="polite"
         initial={{ opacity: 0, y: 24, scale: 0.96 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: 16 }}
         transition={{ type: 'spring', stiffness: 380, damping: 28 }}
       >
         <div className="pet-store-prompt-glow" aria-hidden />
-        <p className="pet-store-prompt-kicker">Store</p>
+        <p className="pet-store-prompt-kicker">Sparks unlock</p>
         <h3 className="pet-store-prompt-title">
           {items.length === 1
             ? `${items[0].name} unlocked`

@@ -5,7 +5,7 @@
 import type { PetStage, PetStoreItemKind, PetStoreState } from '../types'
 import { petStage, petXp } from './pet'
 
-export const PET_STORE_CATALOG_VERSION = 1
+export const PET_STORE_CATALOG_VERSION = 2
 
 export type PetStoreCatalogItem = {
   id: string
@@ -255,6 +255,176 @@ export const PET_STORE_CATALOG: PetStoreCatalogItem[] = [
     accent: '#38bdf8',
     glyph: 'Or',
   },
+
+  // Animals (v2)
+  {
+    id: 'animal-cloud-owl',
+    kind: 'animal',
+    name: 'Cloud owl',
+    blurb: 'Night planner. Soft hoot energy.',
+    price: 48,
+    unlockStage: 'hatchling',
+    accent: '#c4b5fd',
+    glyph: 'Ow',
+  },
+  {
+    id: 'animal-ember-pup',
+    kind: 'animal',
+    name: 'Ember pup',
+    blurb: 'Loyal to your next tiny win.',
+    price: 62,
+    unlockStage: 'cub',
+    accent: '#fb923c',
+    glyph: 'Pp',
+  },
+  {
+    id: 'animal-tide-otter',
+    kind: 'animal',
+    name: 'Tide otter',
+    blurb: 'Floats through the backlog.',
+    price: 85,
+    unlockStage: 'glowfox',
+    accent: '#67e8f9',
+    glyph: 'Ot',
+  },
+
+  // Skins (v2)
+  {
+    id: 'skin-ember',
+    kind: 'skin',
+    name: 'Ember glaze',
+    blurb: 'Warm focus fire.',
+    price: 32,
+    unlockStage: 'hatchling',
+    accent: '#f97316',
+    glyph: 'Em',
+  },
+  {
+    id: 'skin-frost',
+    kind: 'skin',
+    name: 'Frost veil',
+    blurb: 'Cool calm clarity.',
+    price: 38,
+    unlockStage: 'cub',
+    accent: '#bae6fd',
+    glyph: 'Fr',
+  },
+  {
+    id: 'skin-galaxy',
+    kind: 'skin',
+    name: 'Galaxy mist',
+    blurb: 'Space-brain chic.',
+    price: 58,
+    unlockStage: 'glowfox',
+    accent: '#8b5cf6',
+    glyph: 'Gx',
+  },
+
+  // Clothes (v2)
+  {
+    id: 'clothes-bow',
+    kind: 'clothes',
+    name: 'Cheer bow',
+    blurb: 'Cute accountability.',
+    price: 22,
+    unlockStage: 'hatchling',
+    accent: '#fb7185',
+    glyph: 'Bw',
+  },
+  {
+    id: 'clothes-headphones',
+    kind: 'clothes',
+    name: 'Focus cans',
+    blurb: 'Noise out. Task in.',
+    price: 36,
+    unlockStage: 'cub',
+    accent: '#38bdf8',
+    glyph: 'Hp',
+  },
+  {
+    id: 'clothes-cape',
+    kind: 'clothes',
+    name: 'Soft cape',
+    blurb: 'Hero mode, low pressure.',
+    price: 65,
+    unlockStage: 'glowfox',
+    accent: '#a78bfa',
+    glyph: 'Cp',
+  },
+
+  // Colors (v2)
+  {
+    id: 'color-mint',
+    kind: 'color',
+    name: 'Mint hush',
+    blurb: 'Soft reset green.',
+    price: 18,
+    unlockStage: 'hatchling',
+    accent: '#6ee7b7',
+    glyph: '●',
+  },
+  {
+    id: 'color-violet',
+    kind: 'color',
+    name: 'Violet wink',
+    blurb: 'Dreamy focus tint.',
+    price: 22,
+    unlockStage: 'cub',
+    accent: '#a78bfa',
+    glyph: '●',
+  },
+  {
+    id: 'color-sunrise',
+    kind: 'color',
+    name: 'Sunrise blush',
+    blurb: 'Gentle morning start.',
+    price: 28,
+    unlockStage: 'cub',
+    accent: '#fb7185',
+    glyph: '●',
+  },
+  {
+    id: 'color-ice',
+    kind: 'color',
+    name: 'Ice flash',
+    blurb: 'Crisp legend cool.',
+    price: 34,
+    unlockStage: 'glowfox',
+    accent: '#e0f2fe',
+    glyph: '●',
+  },
+
+  // Pet-for-pet (v2)
+  {
+    id: 'companion-firefly',
+    kind: 'companion',
+    name: 'Firefly buddy',
+    blurb: 'Tiny light for dark days.',
+    price: 35,
+    unlockStage: 'hatchling',
+    accent: '#fde047',
+    glyph: 'Ff',
+  },
+  {
+    id: 'companion-pebble',
+    kind: 'companion',
+    name: 'Pocket pebble',
+    blurb: 'Grounding rock for your fox.',
+    price: 42,
+    unlockStage: 'cub',
+    accent: '#94a3b8',
+    glyph: 'Pb',
+  },
+  {
+    id: 'companion-crystal',
+    kind: 'companion',
+    name: 'Focus crystal',
+    blurb: 'Sparkly ADHD talisman.',
+    price: 75,
+    unlockStage: 'legend',
+    accent: '#e879f9',
+    glyph: 'Xt',
+  },
 ]
 
 export const STORE_KIND_ORDER: PetStoreItemKind[] = [
@@ -427,16 +597,68 @@ export function markItemsPrompted(
   }
 }
 
-/** Spark rewards for ADHD-friendly actions. */
+/** Spark rewards for ADHD-friendly actions (wired to pet growth). */
 export const SPARK_REWARDS = {
   schedule: 3,
-  pullBatch: 2,
-  completeTodo: 2,
+  /** Awarded once per Pull that adds candidates (plus schedule bonus if auto-added). */
+  pullBatch: 3,
+  /** Right-swipe / schedule from Pull. */
+  pullAdd: 3,
+  completeTodo: 3,
   completeEvent: 2,
   journal: 4,
   mood: 3,
   react: 1,
 } as const
+
+/** Human-readable earn loops shown in the store (never guilt-y). */
+export const SPARK_EARN_LOOPS: {
+  id: string
+  label: string
+  spark: number
+  growth: string
+  blurb: string
+}[] = [
+  {
+    id: 'pull',
+    label: 'Pull add',
+    spark: SPARK_REWARDS.pullBatch,
+    growth: 'XP pull',
+    blurb: 'Capture from inbox → Blink grows',
+  },
+  {
+    id: 'schedule',
+    label: 'Schedule',
+    spark: SPARK_REWARDS.pullAdd,
+    growth: 'XP schedule',
+    blurb: 'Right-swipe or land on calendar',
+  },
+  {
+    id: 'todo',
+    label: 'Todo done',
+    spark: SPARK_REWARDS.completeTodo,
+    growth: 'XP task',
+    blurb: 'Check off a daily todo',
+  },
+  {
+    id: 'journal',
+    label: 'Journal',
+    spark: SPARK_REWARDS.journal,
+    growth: 'XP journal',
+    blurb: 'One soft entry counts',
+  },
+  {
+    id: 'mood',
+    label: 'Mood check-in',
+    spark: SPARK_REWARDS.mood,
+    growth: 'XP mood',
+    blurb: 'Feelings tint the calendar',
+  },
+]
+
+export function sparkRewardLabel(amount: number): string {
+  return amount === 1 ? '+1 spark' : `+${amount} spark`
+}
 
 export function addSpark(
   store: PetStoreState,

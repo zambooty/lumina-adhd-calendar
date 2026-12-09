@@ -96,11 +96,23 @@ try {
   note(`wallet: ${sparkText}`)
   const sparkOk = /spark/i.test(sparkText)
 
+  const earnLoops = await page.locator('.pet-store-earn-list li').count()
+  note(`earn loops: ${earnLoops}`)
+  const earnOk = earnLoops >= 5
+  const earnCopy = await page.locator('.pet-store-earn').innerText()
+  const earnLabelsOk =
+    /Pull add/i.test(earnCopy) &&
+    /Todo done/i.test(earnCopy) &&
+    /Journal/i.test(earnCopy) &&
+    /Mood/i.test(earnCopy)
+
   const tabs = await page.locator('.pet-store-tab').count()
   note(`store tabs: ${tabs}`)
 
   await page.getByRole('tab', { name: /Colors/i }).click()
   await page.waitForTimeout(200)
+  const colorTiles = await page.locator('.pet-store-tile').count()
+  note(`color tiles: ${colorTiles}`)
   const buyBtn = page.getByRole('button', { name: /Buy ·/i }).first()
   if (await buyBtn.count()) {
     await buyBtn.click({ force: true })
@@ -115,13 +127,70 @@ try {
 
   await page.getByRole('tab', { name: /Animals/i }).click()
   await page.waitForTimeout(150)
+  const animalTiles = await page.locator('.pet-store-tile').count()
+  note(`animal tiles @ hatchling+: ${animalTiles}`)
   await page.screenshot({ path: `${OUT}/02-animals.png`, fullPage: true })
 
   await page.getByRole('tab', { name: /Pet-for-pet/i }).click()
   await page.waitForTimeout(150)
   await page.screenshot({ path: `${OUT}/03-companions.png`, fullPage: true })
 
-  const ok = sparkOk && tabs >= 5 && equipped >= 1
+  // Unlock prompt must defer while Pull is open (never block capture).
+  await page.keyboard.press('Escape')
+  await page.waitForTimeout(200)
+  await page.evaluate(() => {
+    const KEY = 'lumen_adhd_companion_v2'
+    const raw = localStorage.getItem(KEY)
+    if (!raw) return
+    const s = JSON.parse(raw)
+    s.petStore = {
+      ...(s.petStore || {}),
+      promptedItemIds: [],
+      seenCatalogVersion: 0,
+    }
+    s.pet = {
+      ...(s.pet || {}),
+      eventsPulled: 4,
+      eventsScheduled: 4,
+      tasksCompleted: 2,
+    }
+    localStorage.setItem(KEY, JSON.stringify(s))
+  })
+  await page.reload({ waitUntil: 'networkidle' })
+  await page.waitForTimeout(400)
+  // skip onboarding if it reappears
+  const skipAgain = page.getByRole('button', { name: /skip for now|open calendar/i })
+  if (await skipAgain.count()) {
+    await skipAgain.first().click().catch(() => {})
+  }
+  await page.waitForTimeout(300)
+
+  const promptBeforePull = (await page.locator('.pet-store-prompt').count()) > 0
+  note(`prompt before pull: ${promptBeforePull}`)
+  await page.getByRole('button', { name: /^pull$/i }).first().click()
+  await page.waitForTimeout(400)
+  const promptDuringPull =
+    (await page.locator('.pet-store-prompt:visible').count()) > 0
+  note(`prompt during pull: ${promptDuringPull}`)
+  const pullVisible = (await page.locator('.pull-sheet-root').count()) > 0
+  note(`pull sheet open: ${pullVisible}`)
+  await page.keyboard.press('Escape')
+  await page.waitForTimeout(350)
+  const promptAfterPull =
+    (await page.locator('.pet-store-prompt:visible').count()) > 0
+  note(`prompt after pull: ${promptAfterPull}`)
+
+  const deferOk = !promptDuringPull && pullVisible
+
+  const ok =
+    sparkOk &&
+    tabs >= 5 &&
+    equipped >= 1 &&
+    earnOk &&
+    earnLabelsOk &&
+    animalTiles >= 3 &&
+    colorTiles >= 4 &&
+    deferOk
   if (!ok) {
     console.error('SMOKE FAIL', log.join(' | '))
     process.exit(1)

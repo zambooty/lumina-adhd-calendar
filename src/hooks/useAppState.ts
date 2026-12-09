@@ -55,6 +55,7 @@ import {
   equipStoreItem,
   markItemsPrompted,
   newlyAvailableItems,
+  sparkRewardLabel,
 } from '../lib/petStore'
 import { bumpPetGrowth, petXp } from '../lib/pet'
 import { syncHomeWidgets } from '../lib/widgetSync'
@@ -171,11 +172,13 @@ export function useAppState() {
           pet: bumpPetGrowth(s.pet, 'schedule'),
           petStore: addSpark(
             ensurePetStore(s.petStore),
-            SPARK_REWARDS.schedule,
+            SPARK_REWARDS.pullAdd,
           ),
         }
       })
-      flash('Scheduled · auto reminders on · +spark')
+      flash(
+        `Scheduled · auto reminders on · ${sparkRewardLabel(SPARK_REWARDS.pullAdd)}`,
+      )
       if (scheduled) {
         void scheduleEventNotifications(scheduled, stacksSnap)
       }
@@ -343,10 +346,15 @@ export function useAppState() {
               ? `${withSkip} · Google still needs Menu → Connect`
               : withSkip
         setPullStatus(withGoogle)
+        const pullSpark =
+          SPARK_REWARDS.pullBatch +
+          (autoScheduled > 0
+            ? autoScheduled * SPARK_REWARDS.schedule
+            : 0)
         flash(
           autoScheduled > 0
-            ? `${modeTag}${nativeTag} · ${freshCount} new · auto-added ${autoScheduled} · pet XP up`
-            : `${modeTag}${nativeTag} · ${freshCount} new · pet XP up`,
+            ? `${modeTag}${nativeTag} · ${freshCount} new · auto-added ${autoScheduled} · ${sparkRewardLabel(pullSpark)}`
+            : `${modeTag}${nativeTag} · ${freshCount} new · ${sparkRewardLabel(pullSpark)}`,
         )
       } else if (smsHint) {
         // Permission denied / scanned-none / empty inbox — always visible.
@@ -625,28 +633,36 @@ export function useAppState() {
     [flash],
   )
 
-  const toggleDailyTodo = useCallback((todoId: string) => {
-    setState((s) => {
-      const t = (s.dailyTodos ?? []).find((x) => x.id === todoId)
-      const completing = Boolean(t && !t.done)
-      return {
-        ...s,
-        dailyTodos: (s.dailyTodos ?? []).map((row) => {
-          if (row.id !== todoId) return row
-          const done = !row.done
-          return {
-            ...row,
-            done,
-            doneAt: done ? new Date().toISOString() : undefined,
-          }
-        }),
-        pet: completing ? bumpPetGrowth(s.pet, 'task') : s.pet,
-        petStore: completing
-          ? addSpark(ensurePetStore(s.petStore), SPARK_REWARDS.completeTodo)
-          : ensurePetStore(s.petStore),
+  const toggleDailyTodo = useCallback(
+    (todoId: string) => {
+      let completed = false
+      setState((s) => {
+        const t = (s.dailyTodos ?? []).find((x) => x.id === todoId)
+        const completing = Boolean(t && !t.done)
+        completed = completing
+        return {
+          ...s,
+          dailyTodos: (s.dailyTodos ?? []).map((row) => {
+            if (row.id !== todoId) return row
+            const done = !row.done
+            return {
+              ...row,
+              done,
+              doneAt: done ? new Date().toISOString() : undefined,
+            }
+          }),
+          pet: completing ? bumpPetGrowth(s.pet, 'task') : s.pet,
+          petStore: completing
+            ? addSpark(ensurePetStore(s.petStore), SPARK_REWARDS.completeTodo)
+            : ensurePetStore(s.petStore),
+        }
+      })
+      if (completed) {
+        flash(`Todo done · ${sparkRewardLabel(SPARK_REWARDS.completeTodo)}`)
       }
-    })
-  }, [])
+    },
+    [flash],
+  )
 
   const removeDailyTodo = useCallback((todoId: string) => {
     setState((s) => ({
@@ -803,13 +819,16 @@ export function useAppState() {
         pet: bumpPetGrowth(s.pet, 'mood'),
         petStore: addSpark(ensurePetStore(s.petStore), SPARK_REWARDS.mood),
       }))
-      flash(`Logged · ${input.feelingLabel} · Undo?`, () => {
-        setState((s) => ({
-          ...s,
-          moodCheckIns: (s.moodCheckIns ?? []).filter((m) => m.id !== entry.id),
-        }))
-        flash('Feeling undone')
-      })
+      flash(
+        `Logged · ${input.feelingLabel} · ${sparkRewardLabel(SPARK_REWARDS.mood)} · Undo?`,
+        () => {
+          setState((s) => ({
+            ...s,
+            moodCheckIns: (s.moodCheckIns ?? []).filter((m) => m.id !== entry.id),
+          }))
+          flash('Feeling undone')
+        },
+      )
     },
     [flash],
   )
@@ -928,10 +947,12 @@ export function useAppState() {
           ),
         }
       })
+      const journalSpark =
+        SPARK_REWARDS.journal + (input.feeling ? SPARK_REWARDS.mood : 0)
       flash(
         input.feeling
-          ? 'Journal + feeling logged · Blink noticed · +spark'
-          : 'Journal saved · Blink noticed · +spark',
+          ? `Journal + feeling · Blink noticed · ${sparkRewardLabel(journalSpark)}`
+          : `Journal saved · Blink noticed · ${sparkRewardLabel(journalSpark)}`,
       )
     },
     [flash],

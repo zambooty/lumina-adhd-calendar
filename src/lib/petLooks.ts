@@ -5,10 +5,38 @@
 import type { PetStage, PetStoreState } from '../types'
 import { catalogItem, ensurePetStore } from './petStore'
 
-export type PetAnimalKind = 'fox' | 'cat' | 'bunny' | 'dragon'
-export type PetSkinKind = 'glass' | 'aurora' | 'midnight' | 'candy'
-export type PetClothesKind = 'none' | 'scarf' | 'hoodie' | 'crown'
-export type PetCompanionKind = 'none' | 'moth' | 'egg' | 'orb'
+export type PetAnimalKind =
+  | 'fox'
+  | 'cat'
+  | 'bunny'
+  | 'dragon'
+  | 'owl'
+  | 'pup'
+  | 'otter'
+export type PetSkinKind =
+  | 'glass'
+  | 'aurora'
+  | 'midnight'
+  | 'candy'
+  | 'ember'
+  | 'frost'
+  | 'galaxy'
+export type PetClothesKind =
+  | 'none'
+  | 'scarf'
+  | 'hoodie'
+  | 'crown'
+  | 'bow'
+  | 'headphones'
+  | 'cape'
+export type PetCompanionKind =
+  | 'none'
+  | 'moth'
+  | 'egg'
+  | 'orb'
+  | 'firefly'
+  | 'pebble'
+  | 'crystal'
 
 export type PetLooks = {
   stage: PetStage
@@ -29,6 +57,9 @@ const SKIN_SECONDARY: Record<PetSkinKind, string> = {
   aurora: '#5CE1E6',
   midnight: '#3d5a80',
   candy: '#ff8fab',
+  ember: '#fb923c',
+  frost: '#bae6fd',
+  galaxy: '#a78bfa',
 }
 
 const SKIN_TIP: Record<PetSkinKind, string> = {
@@ -36,9 +67,15 @@ const SKIN_TIP: Record<PetSkinKind, string> = {
   aurora: '#3dffd4',
   midnight: '#94a3b8',
   candy: '#ffb020',
+  ember: '#ffedd5',
+  frost: '#e0f2fe',
+  galaxy: '#f5d0fe',
 }
 
 function animalFromId(id: string): PetAnimalKind {
+  if (id.includes('owl')) return 'owl'
+  if (id.includes('pup')) return 'pup'
+  if (id.includes('otter')) return 'otter'
   if (id.includes('cat')) return 'cat'
   if (id.includes('bunny')) return 'bunny'
   if (id.includes('dragon')) return 'dragon'
@@ -49,6 +86,9 @@ function skinFromId(id: string): PetSkinKind {
   if (id.includes('aurora')) return 'aurora'
   if (id.includes('midnight')) return 'midnight'
   if (id.includes('candy')) return 'candy'
+  if (id.includes('ember')) return 'ember'
+  if (id.includes('frost')) return 'frost'
+  if (id.includes('galaxy')) return 'galaxy'
   return 'glass'
 }
 
@@ -56,6 +96,9 @@ function clothesFromId(id: string): PetClothesKind {
   if (id.includes('scarf')) return 'scarf'
   if (id.includes('hoodie')) return 'hoodie'
   if (id.includes('crown')) return 'crown'
+  if (id.includes('bow')) return 'bow'
+  if (id.includes('headphones')) return 'headphones'
+  if (id.includes('cape')) return 'cape'
   return 'none'
 }
 
@@ -63,6 +106,9 @@ function companionFromId(id: string): PetCompanionKind {
   if (id.includes('moth')) return 'moth'
   if (id.includes('egg')) return 'egg'
   if (id.includes('orb')) return 'orb'
+  if (id.includes('firefly')) return 'firefly'
+  if (id.includes('pebble')) return 'pebble'
+  if (id.includes('crystal')) return 'crystal'
   return 'none'
 }
 

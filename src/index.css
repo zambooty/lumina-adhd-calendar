@@ -5480,6 +5480,55 @@ a {
   margin-top: auto;
 }
 
+.pet-store-earn {
+  margin: 0;
+  padding: 0.65rem 0.75rem;
+  border-radius: 1rem;
+  border: 1px solid rgba(200, 255, 77, 0.22);
+  background:
+    linear-gradient(145deg, rgba(200, 255, 77, 0.1), rgba(61, 255, 212, 0.05)),
+    rgba(8, 12, 20, 0.45);
+}
+
+.pet-store-earn-title {
+  margin: 0 0 0.45rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--lime);
+}
+
+.pet-store-earn-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.pet-store-earn-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  line-height: 1.35;
+}
+
+.pet-store-earn-list strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  color: var(--text);
+}
+
+.pet-store-earn-spark {
+  font-weight: 800;
+  color: var(--amber);
+}
+
 .pet-store-empty,
 .pet-store-hint {
   margin: 0;
